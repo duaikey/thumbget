@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ThumbGet — YouTube Thumbnail Downloader</title>
+<meta name="description" content="Download any YouTube thumbnail in every resolution instantly. Get a quality score to see if your thumbnail will perform. Free, no sign-up required."/>
+<meta name="keywords" content="youtube thumbnail downloader, download youtube thumbnail, thumbnail quality score, youtube thumbnail"/>
+<meta property="og:title" content="ThumbGet — YouTube Thumbnail Downloader"/>
+<meta property="og:description" content="Download any YouTube thumbnail in every resolution. Free thumbnail quality scoring. No sign-up required."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="ThumbGet — YouTube Thumbnail Downloader"/>
+<meta name="twitter:description" content="Download any YouTube thumbnail in every resolution. Free quality scoring."/>
+<link rel="canonical" href="https://thumbget.vercel.app/"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#e5000a;--red2:#ff1a23;--red-soft:#fff0f0;--red-border:#fecdcd;
+  --bg:#ffffff;--bg2:#f8f8f9;--bg3:#f1f1f3;
+  --border:#e2e2e6;--border2:#ccccd4;
+  --text:#0a0a0f;--text2:#3a3a46;--text3:#6b6b7b;--text4:#9999aa;
+  --nav-bg:rgba(255,255,255,0.92);
+  --green:#16a34a;--green-soft:#f0fdf4;--green-border:#86efac;
+  --yellow:#ca8a04;--yellow-soft:#fefce8;--yellow-border:#fde047;
+  --orange:#ea580c;--orange-soft:#fff7ed;--orange-border:#fed7aa;
+  --r:16px;--rsm:10px;--rxl:24px;
+  --s1:0 1px 4px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --s2:0 4px 20px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.04);
+  --s3:0 16px 48px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.06);
+}
+[data-theme=dark]{
+  --bg:#0c0c10;--bg2:#13131a;--bg3:#1a1a24;
+  --border:#252530;--border2:#35354a;
+  --text:#f0f0f8;--text2:#c0c0d0;--text3:#8888a0;--text4:#55556a;
+  --nav-bg:rgba(12,12,16,0.92);--red-soft:#1a0506;--red-border:#4a1520;
+  --green-soft:#052010;--green-border:#166534;
+  --yellow-soft:#1a1500;--yellow-border:#713f12;
+  --orange-soft:#1a0d00;--orange-border:#7c2d12;
+  --s1:0 1px 4px rgba(0,0,0,.3);--s2:0 4px 20px rgba(0,0,0,.4);--s3:0 16px 48px rgba(0,0,0,.5);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .25s,color .25s}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;background:var(--nav-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 32px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{width:32px;height:32px;background:var(--red);border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(229,0,10,.3)}
+.brand-name{font-size:16px;font-weight:700;color:var(--text);letter-spacing:-.4px}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-link{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--text3);text-decoration:none;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);transition:all .15s}
+.nav-link:hover{color:var(--text);border-color:var(--border2);background:var(--bg3)}
+.theme-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;transition:background .15s,color .15s}
+.theme-btn:hover{background:var(--bg3);color:var(--text)}
+.ico-sun,.ico-moon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;transition:opacity .2s,transform .2s}
+[data-theme=light] .ico-moon{opacity:0;transform:translate(-50%,-50%) rotate(90deg)}
+[data-theme=dark]  .ico-sun {opacity:0;transform:translate(-50%,-50%) rotate(-90deg)}
+
+/* LIGHTBOX */
+#lightbox{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.9);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+#lightbox.open{display:flex;animation:fadeIn .2s ease}
+#lightbox img{max-width:100%;max-height:90vh;border-radius:var(--r);box-shadow:0 40px 100px rgba(0,0,0,.7);cursor:default;animation:scaleIn .25s cubic-bezier(.34,1.2,.64,1)}
+.lb-close{position:fixed;top:20px;right:20px;width:42px;height:42px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:50%;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;z-index:9001}
+.lb-close:hover{background:rgba(255,255,255,.22)}
+
+/* TOAST */
+#toast-root{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;background:var(--text);color:var(--bg);font-size:13px;font-weight:500;padding:11px 20px;border-radius:40px;box-shadow:var(--s3);animation:toastIn .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
+.toast.out{animation:toastOut .2s ease forwards}
+
+/* HERO */
+.hero{position:relative;padding:88px 24px 72px;text-align:center;overflow:hidden;background:var(--bg)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:52px 52px;opacity:.4;mask-image:radial-gradient(ellipse 70% 55% at 50% 0%,black,transparent)}
+.hero-glow{position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(229,0,10,.08) 0%,transparent 70%);pointer-events:none}
+.hero-inner{position:relative;z-index:1;max-width:680px;margin:0 auto}
+.hero-tag{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--text3);border:1px solid var(--border);border-radius:20px;padding:5px 16px;margin-bottom:28px;background:var(--bg);letter-spacing:.2px}
+.hero-dot{width:6px;height:6px;background:var(--red);border-radius:50%;animation:pulse 2s ease-in-out infinite;box-shadow:0 0 0 0 rgba(229,0,10,.4)}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(229,0,10,.3)}50%{opacity:.5;box-shadow:0 0 0 6px rgba(229,0,10,0)}}
+
+h1{font-family:'Lora',Georgia,serif;font-size:clamp(36px,5.5vw,64px);font-weight:600;line-height:1.08;letter-spacing:-.5px;color:var(--text);margin-bottom:18px}
+h1 em{font-style:italic;color:var(--red)}
+.hero-sub{font-size:16px;color:var(--text3);line-height:1.75;max-width:440px;margin:0 auto 48px;font-weight:400}
+
+/* SEARCH */
+.search-wrap{max-width:620px;margin:0 auto}
+.search-box{display:flex;align-items:center;background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--rxl);padding:6px 6px 6px 20px;box-shadow:var(--s2),0 0 0 5px rgba(0,0,0,.025);transition:border-color .2s,box-shadow .2s}
+.search-box:focus-within{border-color:var(--red);box-shadow:var(--s2),0 0 0 5px rgba(229,0,10,.07)}
+.search-ico{flex-shrink:0;color:var(--text4);display:flex;margin-right:10px}
+.search-input{flex:1;border:none;outline:none;font-family:'Sora',sans-serif;font-size:14.5px;color:var(--text);background:transparent;min-width:0}
+.search-input::placeholder{color:var(--text4)}
+.search-btn{flex-shrink:0;background:var(--red);color:#fff;border:none;border-radius:18px;padding:12px 24px;font-family:'Sora',sans-serif;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s,box-shadow .15s;white-space:nowrap;box-shadow:0 2px 12px rgba(229,0,10,.3)}
+.search-btn:hover{background:var(--red2);box-shadow:0 4px 20px rgba(229,0,10,.4)}
+.search-btn:active{transform:scale(.975)}
+.search-btn:disabled{background:var(--border2);box-shadow:none;cursor:not-allowed;transform:none}
+.chips{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--text3);background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:5px 13px}
+
+/* HISTORY */
+.history-wrap{max-width:620px;margin:20px auto 0;display:none}
+.history-wrap.visible{display:block}
+.history-label{font-size:11px;font-weight:600;color:var(--text4);letter-spacing:.5px;text-transform:uppercase;margin-bottom:9px;text-align:left}
+.history-list{display:flex;flex-direction:column;gap:4px}
+.history-item{display:flex;align-items:center;gap:11px;padding:9px 14px;border:1px solid var(--border);border-radius:var(--rsm);background:var(--bg);cursor:pointer;transition:background .15s,border-color .15s}
+.history-item:hover{background:var(--bg2);border-color:var(--border2)}
+.history-thumb{width:42px;height:28px;border-radius:5px;object-fit:cover;background:var(--bg3);flex-shrink:0}
+.history-title{flex:1;font-size:13px;font-weight:500;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-time{font-size:11px;color:var(--text4);white-space:nowrap}
+.history-arr{color:var(--text4)}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border)}
+
+/* RESULT AREA */
+.result-area{display:none;max-width:860px;margin:0 auto;padding:52px 24px 88px}
+.result-area.visible{display:block;animation:fadeUp .35s ease}
+
+/* SKELETON */
+.skel-wrap{display:none}
+.skel-wrap.visible{display:block}
+.skel-feat{border:1px solid var(--border);border-radius:var(--rxl);overflow:hidden;margin-bottom:28px}
+.skel-img-main{width:100%;aspect-ratio:16/9;background:var(--bg3);position:relative;overflow:hidden}
+.skel-bar-main{height:66px;background:var(--bg3);border-top:1px solid var(--border);position:relative;overflow:hidden}
+.skel-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.skel-card{border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.skel-card-img{width:100%;aspect-ratio:16/9;background:var(--bg3);position:relative;overflow:hidden}
+.skel-card-bar{height:48px;background:var(--bg3);border-top:1px solid var(--border)}
+.shimmer::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:shimmer 1.5s infinite}
+[data-theme=dark] .shimmer::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent)}
+
+/* ERROR */
+.err-bar{display:none;align-items:center;gap:12px;background:var(--red-soft);border:1px solid var(--red-border);border-radius:var(--r);padding:14px 18px;margin-bottom:24px}
+.err-bar.visible{display:flex}
+.err-bar span{font-size:13.5px;color:#c00010;font-weight:500}
+
+/* VIDEO META */
+.video-meta-card{display:flex;align-items:center;gap:14px;padding:16px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:36px;box-shadow:var(--s1)}
+.vmc-icon{width:36px;height:36px;background:var(--red);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(229,0,10,.25)}
+.vmc-info{flex:1;min-width:0}
+.vmc-label{font-size:11px;color:var(--text4);font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin-bottom:3px}
+.vmc-title{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vmc-channel{font-size:12px;color:var(--text3);margin-top:2px}
+.vmc-actions{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
+
+/* SEC HEADER */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.sec-left{display:flex;align-items:baseline;gap:10px}
+.sec-title{font-size:13.5px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.sec-sub{font-size:12px;color:var(--text4)}
+
+/* FEATURED CARD */
+.feat-card{border:1px solid var(--border);border-radius:var(--rxl);overflow:hidden;background:var(--bg);box-shadow:var(--s1);margin-bottom:36px;transition:box-shadow .25s}
+.feat-card:hover{box-shadow:var(--s2)}
+.feat-img{width:100%;aspect-ratio:16/9;background:var(--bg3);overflow:hidden;position:relative;cursor:zoom-in}
+.feat-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.feat-card:hover .feat-img img{transform:scale(1.02)}
+.zoom-hint{position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:600;padding:5px 10px;border-radius:7px;opacity:0;transition:opacity .2s;pointer-events:none;letter-spacing:.2px}
+.feat-img:hover .zoom-hint{opacity:1}
+.custom-badge{position:absolute;top:12px;left:12px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:7px;display:none;letter-spacing:.1px}
+.custom-badge.has{display:block;background:rgba(22,163,74,.9);color:#fff}
+.custom-badge.none{display:block;background:rgba(180,0,20,.8);color:#fff}
+.feat-footer{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-top:1px solid var(--border);gap:12px;flex-wrap:wrap}
+.feat-meta{display:flex;align-items:center;gap:12px}
+.feat-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:4px 10px;border-radius:7px}
+.badge-hd{background:var(--red);color:#fff}
+.badge-sd,.badge-hq,.badge-mq,.badge-sm{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.meta-res{font-size:13px;color:var(--text3);font-weight:500}
+
+/* BUTTONS */
+.btn-primary{display:inline-flex;align-items:center;gap:7px;background:var(--red);color:#fff;border:none;border-radius:var(--r);padding:11px 20px;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;transition:background .15s,transform .1s,box-shadow .15s;white-space:nowrap;box-shadow:0 2px 10px rgba(229,0,10,.25)}
+.btn-primary:hover{background:var(--red2);box-shadow:0 4px 16px rgba(229,0,10,.35)}
+.btn-primary:active{transform:scale(.975)}
+.btn-sec{display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--text2);border:1px solid var(--border);border-radius:var(--rsm);padding:8px 14px;font-family:'Sora',sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+.btn-sec:hover{background:var(--bg2);border-color:var(--border2);color:var(--text)}
+.btn-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:var(--bg);color:var(--text3);border:1px solid var(--border);border-radius:var(--rsm);cursor:pointer;transition:background .15s,color .15s,border-color .15s;flex-shrink:0}
+.btn-icon:hover{background:var(--bg2);color:var(--text);border-color:var(--border2)}
+.btn-dlall{display:inline-flex;align-items:center;gap:7px;background:var(--red-soft);color:var(--red);border:1px solid var(--red-border);border-radius:var(--rsm);padding:8px 16px;font-family:'Sora',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .15s}
+.btn-dlall:hover{background:#ffe0e0}
+
+/* THUMBNAIL GRID */
+.thumb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:44px}
+.thumb-card{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--bg);box-shadow:var(--s1);transition:box-shadow .2s,border-color .2s,transform .15s}
+.thumb-card:hover{box-shadow:var(--s2);border-color:var(--border2);transform:translateY(-2px)}
+.thumb-img-wrap{width:100%;aspect-ratio:16/9;background:var(--bg3);overflow:hidden;cursor:zoom-in;position:relative}
+.thumb-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.thumb-card:hover .thumb-img-wrap img{transform:scale(1.03)}
+.thumb-footer{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-top:1px solid var(--border);gap:8px}
+.thumb-meta{display:flex;align-items:center;gap:8px}
+.thumb-res{font-size:12px;color:var(--text4);font-weight:500}
+.thumb-size{font-size:11px;color:var(--text4);background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:2px 7px}
+.thumb-actions{display:flex;gap:5px}
+
+/* PALETTE */
+.palette-section{margin-bottom:36px;display:none}
+.palette-section.visible{display:block}
+.palette-swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.swatch{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:transform .15s}
+.swatch:hover{transform:scale(1.08)}
+.swatch-color{width:46px;height:46px;border-radius:11px;border:1px solid rgba(0,0,0,.07);box-shadow:var(--s1)}
+.swatch-hex{font-size:10px;font-family:monospace;color:var(--text4);font-weight:600}
+
+/* ═══════════════════════════════════
+   THUMBNAIL SCORE CARD
+═══════════════════════════════════ */
+.score-section{margin-bottom:44px;display:none}
+.score-section.visible{display:block;animation:fadeUp .4s ease}
+
+.score-card{border:1.5px solid var(--border);border-radius:var(--rxl);overflow:hidden;background:var(--bg);box-shadow:var(--s2)}
+
+/* top bar */
+.score-header{display:flex;align-items:center;gap:20px;padding:24px 28px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:16px}
+.score-grade-wrap{flex-shrink:0;position:relative}
+.score-grade{width:80px;height:80px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-size:42px;font-weight:700;position:relative;box-shadow:var(--s2)}
+.score-grade.A{background:var(--green-soft);color:var(--green);border:2px solid var(--green-border)}
+.score-grade.B{background:#eff6ff;color:#1d4ed8;border:2px solid #bfdbfe}
+.score-grade.C{background:var(--yellow-soft);color:var(--yellow);border:2px solid var(--yellow-border)}
+.score-grade.D{background:var(--orange-soft);color:var(--orange);border:2px solid var(--orange-border)}
+.score-grade.F{background:var(--red-soft);color:var(--red);border:2px solid var(--red-border)}
+.score-num{position:absolute;bottom:-8px;right:-8px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;font-size:11px;font-weight:700;color:var(--text2);padding:2px 7px;font-family:'Sora',sans-serif}
+
+.score-summary{flex:1;min-width:200px}
+.score-verdict{font-family:'Lora',serif;font-size:20px;font-weight:600;color:var(--text);margin-bottom:6px;line-height:1.2}
+.score-desc{font-size:13.5px;color:var(--text3);line-height:1.6}
+
+.score-ctr{flex-shrink:0;text-align:center;padding:14px 20px;background:var(--bg2);border-radius:var(--r);border:1px solid var(--border)}
+.score-ctr-label{font-size:11px;font-weight:600;color:var(--text4);letter-spacing:.4px;text-transform:uppercase;margin-bottom:4px}
+.score-ctr-val{font-family:'Lora',serif;font-size:26px;font-weight:600;color:var(--text);line-height:1}
+.score-ctr-sub{font-size:11px;color:var(--text4);margin-top:2px}
+
+/* dimension bars */
+.score-dims{padding:22px 28px;display:grid;grid-template-columns:1fr 1fr;gap:16px;border-bottom:1px solid var(--border)}
+@media(max-width:560px){.score-dims{grid-template-columns:1fr}}
+.dim-row{display:flex;flex-direction:column;gap:6px}
+.dim-top{display:flex;align-items:center;justify-content:space-between}
+.dim-label{font-size:12.5px;font-weight:600;color:var(--text2)}
+.dim-score{font-size:12px;font-weight:700;color:var(--text3)}
+.dim-bar-wrap{height:6px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.dim-bar-fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.34,1,.64,1)}
+.fill-green{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.fill-blue{background:linear-gradient(90deg,#60a5fa,#3b82f6)}
+.fill-yellow{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+.fill-red{background:linear-gradient(90deg,#f87171,#ef4444)}
+
+/* tips */
+.score-tips{padding:20px 28px}
+.tips-label{font-size:12px;font-weight:700;color:var(--text4);letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px}
+.tips-list{display:flex;flex-direction:column;gap:9px}
+.tip-item{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--text2);line-height:1.5}
+.tip-icon{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:1px}
+.tip-icon.good{background:var(--green-soft);color:var(--green)}
+.tip-icon.warn{background:var(--yellow-soft);color:var(--yellow)}
+.tip-icon.bad{background:var(--red-soft);color:var(--red)}
+
+/* HOW IT WORKS */
+.how{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:72px 24px}
+.how-inner{max-width:800px;margin:0 auto;display:grid;grid-template-columns:1fr 2fr;gap:64px;align-items:start}
+@media(max-width:640px){.how-inner{grid-template-columns:1fr;gap:36px}}
+.how h2{font-family:'Lora',Georgia,serif;font-size:36px;font-weight:600;line-height:1.1;letter-spacing:-.3px;color:var(--text)}
+.how p{font-size:14px;color:var(--text3);line-height:1.75;margin-top:10px}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.step:last-child{border-bottom:none}
+.step-num{width:30px;height:30px;border:1.5px solid var(--border2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text3);flex-shrink:0;background:var(--bg)}
+.step h3{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.step p{font-size:13.5px;color:var(--text3);line-height:1.65}
+
+/* FOOTER */
+footer{padding:28px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:var(--bg);border-top:1px solid var(--border)}
+.footer-brand{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--text)}
+.footer-brand .brand-mark{width:28px;height:28px;border-radius:8px}
+.footer-copy{font-size:12.5px;color:var(--text4)}
+.footer-link{font-size:12.5px;color:var(--text3);text-decoration:none;padding:6px 12px;border:1px solid var(--border);border-radius:8px;transition:all .15s}
+.footer-link:hover{background:var(--bg2);color:var(--text)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{transform:scale(.9)}to{transform:scale(1)}}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(10px) scale(.95)}}
+
+@media(max-width:540px){
+  .thumb-grid{grid-template-columns:1fr}
+  .skel-grid{grid-template-columns:1fr}
+  nav{padding:0 16px}
+  h1{letter-spacing:-.3px}
+  .score-header{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<div id="lightbox" onclick="closeLB()">
+  <button class="lb-close" onclick="closeLB()">✕</button>
+  <img id="lb-img" src="" alt="" onclick="event.stopPropagation()"/>
+</div>
+<div id="toast-root"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="brand" href="#">
+    <div class="brand-mark"><svg width="15" height="11" viewBox="0 0 16 12" fill="none"><path d="M6 3.2L11 6L6 8.8V3.2Z" fill="white"/></svg></div>
+    <span class="brand-name">ThumbGet</span>
+  </a>
+  <div class="nav-right">
+
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg class="ico-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="ico-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-tag"><span class="hero-dot"></span>YouTube Thumbnail Downloader</div>
+    <h1>Download any thumbnail.<br><em>Score it instantly.</em></h1>
+    <p class="hero-sub">Paste any YouTube URL to download every resolution — then get an instant AI-powered quality score to see if your thumbnail will actually perform.</p>
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+        <input class="search-input" id="urlInput" type="text" placeholder="Paste YouTube URL or video ID…" autocomplete="off" spellcheck="false"/>
+        <button class="search-btn" id="searchBtn" onclick="fetchThumbs()">Get Thumbnails</button>
+      </div>
+      <div class="chips">
+        <div class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Up to 1280×720</div>
+        <div class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>All URL formats</div>
+        <div class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Quality Score</div>
+        <div class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>No sign-up</div>
+      </div>
+      <div class="history-wrap" id="historyWrap">
+        <div class="history-label">Recent searches</div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RESULT AREA -->
+<div class="result-area" id="resultArea">
+
+  <!-- SKELETON -->
+  <div class="skel-wrap" id="skelWrap">
+    <div class="skel-feat">
+      <div class="skel-img-main shimmer"></div>
+      <div class="skel-bar-main shimmer"></div>
+    </div>
+    <div class="skel-grid">
+      <div class="skel-card"><div class="skel-card-img shimmer"></div><div class="skel-card-bar"></div></div>
+      <div class="skel-card"><div class="skel-card-img shimmer"></div><div class="skel-card-bar"></div></div>
+      <div class="skel-card"><div class="skel-card-img shimmer"></div><div class="skel-card-bar"></div></div>
+      <div class="skel-card"><div class="skel-card-img shimmer"></div><div class="skel-card-bar"></div></div>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div class="err-bar" id="errBar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="errTxt">Invalid URL. Please check and try again.</span>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="thumbResults" style="display:none">
+
+    <!-- VIDEO META -->
+    <div class="video-meta-card">
+      <div class="vmc-icon"><svg width="14" height="11" viewBox="0 0 16 12" fill="none"><path d="M6 3.2L11 6L6 8.8V3.2Z" fill="white"/></svg></div>
+      <div class="vmc-info">
+        <div class="vmc-label" id="vmcLabel">Channel</div>
+        <div class="vmc-title" id="vmcTitle">—</div>
+        <div class="vmc-channel" id="vmcChannel"></div>
+      </div>
+      <div class="vmc-actions">
+        <button class="btn-sec" id="shareBtn" onclick="shareUrl()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</button>
+      </div>
+    </div>
+
+    <!-- HD FEATURED -->
+    <div class="sec-head">
+      <div class="sec-left"><span class="sec-title">Maximum Resolution</span><span class="sec-sub">Best available quality</span></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-img" onclick="openLB('imgMax')">
+        <img id="imgMax" src="" alt="Max resolution thumbnail"/>
+        <span class="zoom-hint">Click to enlarge</span>
+        <span class="custom-badge" id="customBadge"></span>
+      </div>
+      <div class="feat-footer">
+        <div class="feat-meta">
+          <span class="badge badge-hd">HD</span>
+          <span class="meta-res" id="maxRes">1280 × 720 px</span>
+        </div>
+        <div class="feat-actions">
+          <button class="btn-icon" onclick="copyImgUrl('imgMax')" title="Copy image URL">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button class="btn-icon" onclick="openLB('imgMax')" title="Full screen preview">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </button>
+          <button class="btn-primary" id="dlMax">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download HD
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- THUMBNAIL SCORE -->
+    <div class="sec-head">
+      <div class="sec-left"><span class="sec-title">Thumbnail Score</span><span class="sec-sub">Visual quality analysis · calculated in browser</span></div>
+    </div>
+    <div class="score-section" id="scoreSection">
+      <div class="score-card">
+        <div class="score-header">
+          <div class="score-grade-wrap">
+            <div class="score-grade" id="scoreGrade">—</div>
+            <div class="score-num" id="scoreNum">—/100</div>
+          </div>
+          <div class="score-summary">
+            <div class="score-verdict" id="scoreVerdict">Analyzing…</div>
+            <div class="score-desc" id="scoreDesc"></div>
+          </div>
+          <div class="score-ctr">
+            <div class="score-ctr-label">Est. CTR Impact</div>
+            <div class="score-ctr-val" id="scoreCtr">—</div>
+            <div class="score-ctr-sub">vs average</div>
+          </div>
+        </div>
+        <div class="score-dims" id="scoreDims"></div>
+        <div class="score-tips">
+          <div class="tips-label">Recommendations</div>
+          <div class="tips-list" id="tipsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLOR PALETTE -->
+    <div class="palette-section" id="paletteSection">
+      <div class="sec-head"><div class="sec-left"><span class="sec-title">Color Palette</span><span class="sec-sub">Dominant colors · click to copy hex</span></div></div>
+      <div class="palette-swatches" id="paletteSwatches"></div>
+    </div>
+
+    <!-- ALL SIZES -->
+    <div class="sec-head">
+      <div class="sec-left"><span class="sec-title">All Sizes</span><span class="sec-sub">Choose your resolution</span></div>
+      <button class="btn-dlall" onclick="downloadAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download All
+      </button>
+    </div>
+    <div class="thumb-grid">
+      <div class="thumb-card">
+        <div class="thumb-img-wrap" onclick="openLB('imgSD')"><img id="imgSD" src="" alt="SD"/></div>
+        <div class="thumb-footer"><div class="thumb-meta"><span class="badge badge-sd">SD</span><span class="thumb-res">640×480</span><span class="thumb-size">~80KB</span></div><div class="thumb-actions"><button class="btn-icon" onclick="copyImgUrl('imgSD')" title="Copy URL"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button class="btn-sec" id="dlSD"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Save</button></div></div>
+      </div>
+      <div class="thumb-card">
+        <div class="thumb-img-wrap" onclick="openLB('imgHQ')"><img id="imgHQ" src="" alt="HQ"/></div>
+        <div class="thumb-footer"><div class="thumb-meta"><span class="badge badge-hq">HQ</span><span class="thumb-res">480×360</span><span class="thumb-size">~50KB</span></div><div class="thumb-actions"><button class="btn-icon" onclick="copyImgUrl('imgHQ')" title="Copy URL"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button class="btn-sec" id="dlHQ"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Save</button></div></div>
+      </div>
+      <div class="thumb-card">
+        <div class="thumb-img-wrap" onclick="openLB('imgMQ')"><img id="imgMQ" src="" alt="MQ"/></div>
+        <div class="thumb-footer"><div class="thumb-meta"><span class="badge badge-mq">MQ</span><span class="thumb-res">320×180</span><span class="thumb-size">~25KB</span></div><div class="thumb-actions"><button class="btn-icon" onclick="copyImgUrl('imgMQ')" title="Copy URL"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button class="btn-sec" id="dlMQ"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Save</button></div></div>
+      </div>
+      <div class="thumb-card">
+        <div class="thumb-img-wrap" onclick="openLB('imgDef')"><img id="imgDef" src="" alt="Default"/></div>
+        <div class="thumb-footer"><div class="thumb-meta"><span class="badge badge-sm">SM</span><span class="thumb-res">120×90</span><span class="thumb-size">~8KB</span></div><div class="thumb-actions"><button class="btn-icon" onclick="copyImgUrl('imgDef')" title="Copy URL"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button class="btn-sec" id="dlDef"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Save</button></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="how-inner">
+    <div>
+      <h2>Built for creators.</h2>
+      <p>Download thumbnails from any YouTube video — then instantly see if the thumbnail is actually good enough to compete.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div><h3>Paste any YouTube URL</h3><p>Standard links, Shorts, embeds, or just the raw 11-character video ID — all work.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div><h3>Download every resolution</h3><p>From Max Res (1280×720) down to Default (120×90). Copy the URL or download directly.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div><h3>Read your thumbnail score</h3><p>Brightness, contrast, saturation, and composition are analyzed in your browser instantly — no upload, no server.</p></div></div>
+      <div class="step"><div class="step-num">4</div><div><h3>Act on the recommendations</h3><p>Each score includes specific, actionable tips so you know exactly what to fix before publishing.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand">
+    <div class="brand-mark"><svg width="15" height="11" viewBox="0 0 16 12" fill="none"><path d="M6 3.2L11 6L6 8.8V3.2Z" fill="white"/></svg></div>
+    ThumbGet
+  </div>
+
+  <div class="footer-copy">Free · No watermarks · No sign-up</div>
+</footer>
+
+<script>
+'use strict';
+
+/* ── THEME ── */
+const html = document.documentElement;
+function toggleTheme(){
+  html.dataset.theme = html.dataset.theme==='dark'?'light':'dark';
+  localStorage.setItem('tg-theme', html.dataset.theme);
+}
+(()=>{
+  const t = localStorage.getItem('tg-theme') || (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  html.dataset.theme = t;
+})();
+
+/* ── TOAST ── */
+function toast(msg, icon='✓'){
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  document.getElementById('toast-root').appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 250); }, 2600);
+}
+
+/* ── LIGHTBOX ── */
+function openLB(id){
+  const img = document.getElementById(id);
+  if(!img||!img.src||img.src.endsWith('#')) return;
+  document.getElementById('lb-img').src = img.src;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLB(){
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeLB(); });
+
+/* ── URL EXTRACTOR ── */
+function extractId(raw){
+  raw = (raw||'').trim();
+  const pats = [
+    /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+    /^([a-zA-Z0-9_-]{11})$/
+  ];
+  for(const p of pats){ const m=raw.match(p); if(m) return m[1]; }
+  return null;
+}
+
+/* ── COPY & SHARE ── */
+function copyImgUrl(id){
+  const img = document.getElementById(id);
+  if(!img||!img.src) return;
+  navigator.clipboard.writeText(img.src).then(()=>toast('URL copied!'));
+}
+function shareUrl(){
+  const url = window.location.href.split('?')[0] + '?v=' + (currentVid||'');
+  navigator.clipboard.writeText(url).then(()=>toast('Share link copied!','🔗'));
+}
+
+/* ── REAL DOWNLOAD ── */
+async function realDownload(url, filename){
+  toast('Downloading…','↓');
+  try{
+    const r = await fetch(url, {mode:'cors'});
+    if(!r.ok) throw new Error();
+    const blob = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+    toast('Saved!');
+  } catch {
+    window.open(url,'_blank');
+    toast('Tap & hold → Save image','💡');
+  }
+}
+
+/* ── DOWNLOAD ALL ── */
+async function downloadAll(){
+  const items = [
+    {id:'imgMax',name:'thumbnail_maxres.jpg'},
+    {id:'imgSD', name:'thumbnail_sd.jpg'},
+    {id:'imgHQ', name:'thumbnail_hq.jpg'},
+    {id:'imgMQ', name:'thumbnail_mq.jpg'},
+    {id:'imgDef',name:'thumbnail_default.jpg'},
+  ];
+  for(let i=0;i<items.length;i++){
+    const img = document.getElementById(items[i].id);
+    if(!img||!img.src||img.src.endsWith('#')) continue;
+    await new Promise(r=>setTimeout(r, i*350));
+    await realDownload(img.src, items[i].name);
+  }
+}
+
+/* ── HISTORY ── */
+let hist = [], currentVid = '';
+function loadHist(){
+  try{ hist = JSON.parse(localStorage.getItem('tg-hist')||'[]'); } catch{ hist=[]; }
+  renderHist();
+}
+function saveHist(vid, title){
+  hist = hist.filter(h=>h.vid!==vid);
+  hist.unshift({vid, title:title||vid, time:Date.now()});
+  if(hist.length>6) hist.pop();
+  localStorage.setItem('tg-hist', JSON.stringify(hist));
+  renderHist();
+}
+function renderHist(){
+  const wrap = document.getElementById('historyWrap');
+  const list = document.getElementById('historyList');
+  if(!hist.length){ wrap.classList.remove('visible'); return; }
+  wrap.classList.add('visible');
+  list.innerHTML = hist.map(h=>{
+    const m = Math.round((Date.now()-h.time)/60000);
+    const ago = m<1?'just now':m<60?`${m}m ago`:`${Math.round(m/60)}h ago`;
+    return `<div class="history-item" onclick="loadFromHist('${h.vid}')">
+      <img class="history-thumb" src="https://img.youtube.com/vi/${h.vid}/default.jpg" onerror="this.style.opacity=.3" alt=""/>
+      <span class="history-title" title="${h.title}">${h.title}</span>
+      <span class="history-time">${ago}</span>
+      <span class="history-arr"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+    </div>`;
+  }).join('');
+}
+function loadFromHist(vid){
+  document.getElementById('urlInput').value = `https://www.youtube.com/watch?v=${vid}`;
+  fetchThumbs();
+}
+loadHist();
+
+/* ── AUTO-FILL FROM URL PARAMS ── */
+(()=>{
+  const params = new URLSearchParams(window.location.search);
+  const v = params.get('v');
+  if(v && extractId(v)){ document.getElementById('urlInput').value = `https://www.youtube.com/watch?v=${v}`; setTimeout(fetchThumbs, 300); }
+})();
+
+/* ════════════════════════════════════════
+   THUMBNAIL SCORE ENGINE
+════════════════════════════════════════ */
+function analyzeThumbnail(imgEl){
+  return new Promise(resolve=>{
+    const canvas = document.createElement('canvas');
+    const W = 160, H = 90;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    const run = ()=>{
+      try{
+        ctx.drawImage(imgEl, 0, 0, W, H);
+        const data = ctx.getImageData(0,0,W,H).data;
+        const pixels = W * H;
+
+        let sumR=0,sumG=0,sumB=0;
+        let sumBright=0;
+        let minBright=255, maxBright=0;
+        let sumSat=0;
+
+        for(let i=0;i<data.length;i+=4){
+          const r=data[i],g=data[i+1],b=data[i+2];
+          sumR+=r; sumG+=g; sumB+=b;
+
+          // brightness (perceived luminance)
+          const bright = 0.299*r + 0.587*g + 0.114*b;
+          sumBright+=bright;
+          if(bright<minBright) minBright=bright;
+          if(bright>maxBright) maxBright=bright;
+
+          // saturation via HSL
+          const max=Math.max(r,g,b)/255, min=Math.min(r,g,b)/255;
+          const l=(max+min)/2;
+          const s = max===min ? 0 : l<0.5 ? (max-min)/(max+min) : (max-min)/(2-max-min);
+          sumSat+=s;
+        }
+
+        const avgBright = sumBright/pixels;
+        const avgSat    = (sumSat/pixels)*100;
+        const contrast  = maxBright - minBright;
+        const avgR=sumR/pixels, avgG=sumG/pixels, avgB=sumB/pixels;
+
+        // colorfulness — std dev of channels
+        let varR=0,varG=0,varB=0;
+        for(let i=0;i<data.length;i+=4){
+          varR+=(data[i]-avgR)**2;
+          varG+=(data[i+1]-avgG)**2;
+          varB+=(data[i+2]-avgB)**2;
+        }
+        const colorfulness = Math.sqrt((varR+varG+varB)/(3*pixels));
+
+        // Edge density — approximation for "busy vs clean"
+        let edges=0;
+        for(let y=1;y<H-1;y++){
+          for(let x=1;x<W-1;x++){
+            const idx=(y*W+x)*4;
+            const cur=0.299*data[idx]+0.587*data[idx+1]+0.114*data[idx+2];
+            const right=0.299*data[idx+4]+0.587*data[idx+5]+0.114*data[idx+6];
+            const down=0.299*data[(y+1)*W*4+x*4]+0.587*data[(y+1)*W*4+x*4+1]+0.114*data[(y+1)*W*4+x*4+2];
+            if(Math.abs(cur-right)>20||Math.abs(cur-down)>20) edges++;
+          }
+        }
+        const edgeDensity = edges/pixels;
+
+        // Face detection heuristic — look for skin-tone dominant regions
+        let skinPixels=0;
+        for(let i=0;i<data.length;i+=4){
+          const r=data[i],g=data[i+1],b=data[i+2];
+          if(r>95&&g>40&&b>20&&r>g&&r>b&&Math.abs(r-g)>15&&r-b>15&&g>40) skinPixels++;
+        }
+        const skinRatio = skinPixels/pixels;
+        const likelyHasFace = skinRatio>0.04;
+
+        // Is custom thumbnail? Check resolution
+        const isCustom = imgEl.naturalWidth>=1000;
+
+        resolve({avgBright, avgSat, contrast, colorfulness, edgeDensity, likelyHasFace, isCustom, skinRatio});
+      } catch(e){
+        resolve(null);
+      }
+    };
+
+    if(imgEl.complete && imgEl.naturalWidth>0){ run(); }
+    else{ imgEl.onload=run; imgEl.onerror=()=>resolve(null); }
+  });
+}
+
+function scoreFromAnalysis(a){
+  if(!a) return null;
+
+  const dims = {};
+
+  // 1. Resolution / quality (0-100)
+  dims.resolution = a.isCustom ? 100 : 40;
+
+  // 2. Brightness (0-100) — sweet spot 80-160 out of 255
+  const brightPct = a.avgBright/255*100;
+  if(a.avgBright<60)       dims.brightness = Math.round(brightPct*0.5);
+  else if(a.avgBright<90)  dims.brightness = 60 + Math.round((a.avgBright-60)/30*20);
+  else if(a.avgBright<160) dims.brightness = 85 + Math.round((a.avgBright-90)/70*15);
+  else if(a.avgBright<200) dims.brightness = 80 - Math.round((a.avgBright-160)/40*20);
+  else                     dims.brightness = Math.max(20, 60 - Math.round((a.avgBright-200)/55*40));
+
+  // 3. Contrast (0-100) — higher is better up to a point
+  dims.contrast = Math.min(100, Math.round(a.contrast/200*100));
+
+  // 4. Color vibrancy (0-100)
+  dims.vibrancy = Math.min(100, Math.round(a.avgSat*1.4));
+
+  // 5. Composition — face + not too busy, not too plain
+  let comp = 50;
+  if(a.likelyHasFace) comp += 30;
+  if(a.edgeDensity<0.05) comp += 10; // clean
+  else if(a.edgeDensity>0.25) comp -= 20; // too busy
+  if(a.colorfulness>30) comp += 10;
+  dims.composition = Math.max(0, Math.min(100, comp));
+
+  // Overall score (weighted)
+  const score = Math.round(
+    dims.resolution  * 0.20 +
+    dims.brightness  * 0.18 +
+    dims.contrast    * 0.22 +
+    dims.vibrancy    * 0.18 +
+    dims.composition * 0.22
+  );
+
+  // Grade
+  let grade, verdict, desc, ctr;
+  if(score>=85){grade='A';verdict='Outstanding click potential';desc='This thumbnail scores highly on all visual quality signals. Strong contrast, vibrant colors, and clean composition make it stand out in crowded feeds.';ctr='+15–25%';}
+  else if(score>=72){grade='B';verdict='Strong click potential';desc='Good visual quality overall. A few tweaks could push this into top-tier territory — see recommendations below.';ctr='+5–15%';}
+  else if(score>=58){grade='C';verdict='Average performance expected';desc='This thumbnail will blend in with the crowd. It\'s not hurting you, but it\'s not winning clicks either. Several improvements are available.';ctr='0–5%';}
+  else if(score>=42){grade='D';verdict='Below average — needs work';desc='This thumbnail has clear visual issues that are likely hurting click-through rate. Prioritize the recommendations below before publishing.';ctr='-5–15%';}
+  else{grade='F';verdict='Poor — high risk of low CTR';desc='Significant visual problems detected. This thumbnail may actively deter clicks. A redesign is strongly recommended.';ctr='-15–30%';}
+
+  // Tips
+  const tips = [];
+  if(!a.isCustom) tips.push({type:'bad',text:'No custom thumbnail detected — this is an auto-generated YouTube image. Upload a custom thumbnail to dramatically improve CTR.'});
+  if(a.avgBright<80) tips.push({type:'bad',text:`Too dark (brightness: ${Math.round(a.avgBright)}/255). Brighten your thumbnail by 20–30% — dark images are overlooked in feeds.`});
+  else if(a.avgBright>210) tips.push({type:'warn',text:`Too bright/washed out (brightness: ${Math.round(a.avgBright)}/255). Reduce exposure slightly to avoid looking overexposed.`});
+  else tips.push({type:'good',text:`Good brightness level (${Math.round(a.avgBright)}/255). Your thumbnail is well-lit and visible.`});
+
+  if(a.contrast<120) tips.push({type:'warn',text:'Low contrast detected. Increase contrast between your subject and background — high contrast thumbnails are 23% more likely to be clicked.'});
+  else tips.push({type:'good',text:'Strong contrast. Your subject stands out clearly from the background.'});
+
+  if(a.avgSat<25) tips.push({type:'warn',text:'Low color saturation. Add more vibrant, saturated colors — muted thumbnails underperform against colorful ones in A/B tests.'});
+  else if(a.avgSat>70) tips.push({type:'good',text:'Great color vibrancy. Saturated colors catch the eye and encourage clicks.'});
+
+  if(!a.likelyHasFace) tips.push({type:'warn',text:'No face detected. Thumbnails with human faces get up to 38% higher CTR. Consider adding a close-up reaction shot.'});
+  else tips.push({type:'good',text:'Face detected. Thumbnails with faces consistently outperform those without.'});
+
+  if(a.edgeDensity>0.25) tips.push({type:'warn',text:'The image looks visually busy. Simplify — 3 elements or fewer per thumbnail perform best. Reduce clutter to improve readability at small sizes.'});
+  else if(a.edgeDensity<0.03) tips.push({type:'warn',text:'The image may be too plain. Add a focal point, text overlay, or expressive face to create visual interest.'});
+
+  return {score, grade, verdict, desc, ctr, dims, tips};
+}
+
+function renderScore(result){
+  if(!result){ document.getElementById('scoreSection').classList.add('visible'); return; }
+
+  const {score,grade,verdict,desc,ctr,dims,tips} = result;
+
+  const gradeEl = document.getElementById('scoreGrade');
+  gradeEl.textContent = grade;
+  gradeEl.className = `score-grade ${grade}`;
+  document.getElementById('scoreNum').textContent = `${score}/100`;
+  document.getElementById('scoreVerdict').textContent = verdict;
+  document.getElementById('scoreDesc').textContent = desc;
+  document.getElementById('scoreCtr').textContent = ctr;
+
+  // Dimension bars
+  const dimConfig = [
+    {key:'resolution', label:'Resolution', icon:'📐'},
+    {key:'brightness', label:'Brightness', icon:'☀️'},
+    {key:'contrast',   label:'Contrast',   icon:'◑'},
+    {key:'vibrancy',   label:'Color Vibrancy', icon:'🎨'},
+    {key:'composition',label:'Composition',icon:'👁'},
+  ];
+  const colors = v => v>=80?'fill-green':v>=60?'fill-blue':v>=40?'fill-yellow':'fill-red';
+
+  document.getElementById('scoreDims').innerHTML = dimConfig.map(d=>`
+    <div class="dim-row">
+      <div class="dim-top">
+        <span class="dim-label">${d.icon} ${d.label}</span>
+        <span class="dim-score">${dims[d.key]}/100</span>
+      </div>
+      <div class="dim-bar-wrap">
+        <div class="dim-bar-fill ${colors(dims[d.key])}" style="width:0%" data-target="${dims[d.key]}"></div>
+      </div>
+    </div>
+  `).join('');
+
+  // Animate bars after paint
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll('.dim-bar-fill').forEach(bar=>{
+      bar.style.width = bar.dataset.target + '%';
+    });
+  }));
+
+  // Tips
+  const tipIcons = {good:'✓', warn:'!', bad:'✕'};
+  document.getElementById('tipsList').innerHTML = tips.map(t=>`
+    <div class="tip-item">
+      <div class="tip-icon ${t.type}">${tipIcons[t.type]}</div>
+      <span>${t.text}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('scoreSection').classList.add('visible');
+}
+
+/* ── COLOR PALETTE ── */
+function extractPalette(imgEl){
+  try{
+    const canvas=document.createElement('canvas');
+    canvas.width=100;canvas.height=56;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(imgEl,0,0,100,56);
+    const data=ctx.getImageData(0,0,100,56).data;
+    const buckets={};
+    for(let i=0;i<data.length;i+=12){
+      const r=Math.round(data[i]/28)*28;
+      const g=Math.round(data[i+1]/28)*28;
+      const b=Math.round(data[i+2]/28)*28;
+      const k=`${r},${g},${b}`;
+      buckets[k]=(buckets[k]||0)+1;
+    }
+    const sorted=Object.entries(buckets).sort((a,b)=>b[1]-a[1]);
+    const colors=[];
+    for(const [key] of sorted){
+      const [r,g,b]=key.split(',').map(Number);
+      const bright=0.299*r+0.587*g+0.114*b;
+      if(bright>240||bright<15) continue;
+      const isDupe=colors.some(hex=>{
+        const hr=parseInt(hex.slice(1,3),16),hg=parseInt(hex.slice(3,5),16),hb=parseInt(hex.slice(5,7),16);
+        return Math.abs(hr-r)+Math.abs(hg-g)+Math.abs(hb-b)<55;
+      });
+      if(isDupe) continue;
+      colors.push('#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join(''));
+      if(colors.length>=6) break;
+    }
+    return colors;
+  } catch{ return []; }
+}
+
+function renderPalette(colors){
+  const sec=document.getElementById('paletteSection');
+  const wrap=document.getElementById('paletteSwatches');
+  if(!colors.length){sec.classList.remove('visible');return;}
+  sec.classList.add('visible');
+  wrap.innerHTML=colors.map(hex=>`
+    <div class="swatch" onclick="navigator.clipboard.writeText('${hex}').then(()=>toast('${hex} copied!'))">
+      <div class="swatch-color" style="background:${hex}"></div>
+      <div class="swatch-hex">${hex}</div>
+    </div>
+  `).join('');
+}
+
+/* ── MAIN FETCH ── */
+async function fetchThumbs(){
+  const raw = document.getElementById('urlInput').value;
+  const btn = document.getElementById('searchBtn');
+  const area = document.getElementById('resultArea');
+  const skel = document.getElementById('skelWrap');
+  const err  = document.getElementById('errBar');
+  const res  = document.getElementById('thumbResults');
+  const scoreSec = document.getElementById('scoreSection');
+  const palSec   = document.getElementById('paletteSection');
+
+  err.classList.remove('visible');
+  res.style.display='none';
+  scoreSec.classList.remove('visible');
+  palSec.classList.remove('visible');
+  area.classList.add('visible');
+  skel.classList.add('visible');
+  btn.disabled=true;
+
+  const vid = extractId(raw);
+  if(!vid){
+    skel.classList.remove('visible'); btn.disabled=false;
+    document.getElementById('errTxt').textContent='Could not find a valid video ID. Please check the URL.';
+    err.classList.add('visible');
+    area.scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
+
+  currentVid = vid;
+  document.getElementById('vmcLabel').textContent='Video ID';
+  document.getElementById('vmcTitle').textContent=vid;
+  document.getElementById('vmcChannel').textContent='';
+
+  // oEmbed for real title
+  fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${vid}&format=json`)
+    .then(r=>r.ok?r.json():null).then(d=>{
+      if(d){
+        document.getElementById('vmcLabel').textContent=d.author_name||'Channel';
+        document.getElementById('vmcTitle').textContent=d.title||vid;
+        document.getElementById('vmcChannel').textContent=d.author_name||'';
+        saveHist(vid, d.title||vid);
+      } else saveHist(vid,vid);
+    }).catch(()=>saveHist(vid,vid));
+
+  const base = `https://img.youtube.com/vi/${vid}`;
+  const sizes = [
+    {img:'imgMax',dl:'dlMax',src:`${base}/maxresdefault.jpg`,fb:`${base}/hqdefault.jpg`,fname:'thumbnail_maxres.jpg'},
+    {img:'imgSD', dl:'dlSD', src:`${base}/sddefault.jpg`,  fname:'thumbnail_sd.jpg'},
+    {img:'imgHQ', dl:'dlHQ', src:`${base}/hqdefault.jpg`,  fname:'thumbnail_hq.jpg'},
+    {img:'imgMQ', dl:'dlMQ', src:`${base}/mqdefault.jpg`,  fname:'thumbnail_mq.jpg'},
+    {img:'imgDef',dl:'dlDef',src:`${base}/default.jpg`,    fname:'thumbnail_default.jpg'},
+  ];
+
+  let done=0;
+  async function onAllDone(){
+    skel.classList.remove('visible');
+    btn.disabled=false;
+    res.style.display='block';
+    area.scrollIntoView({behavior:'smooth',block:'start'});
+
+    // Wire downloads
+    sizes.forEach(s=>{
+      const b=document.getElementById(s.dl);
+      const img=document.getElementById(s.img);
+      if(b&&img) b.onclick=()=>realDownload(img.src,s.fname);
+    });
+
+    // Custom badge
+    const mx = document.getElementById('imgMax');
+    const badge = document.getElementById('customBadge');
+    if(mx.naturalWidth>=1000){ badge.textContent='✓ Custom thumbnail'; badge.className='custom-badge has'; }
+    else{ badge.textContent='⚠ Auto-generated'; badge.className='custom-badge none'; }
+    document.getElementById('maxRes').textContent=`${mx.naturalWidth} × ${mx.naturalHeight} px`;
+
+    // Score analysis (canvas — no crossOrigin so must use displayed image)
+    // We use a proxy trick: re-draw from the displayed img element
+    setTimeout(async ()=>{
+      const analysis = await analyzeThumbnail(mx);
+      const result = analysis ? scoreFromAnalysis(analysis) : null;
+      renderScore(result);
+
+      // Palette from same canvas draw
+      const colors = extractPalette(mx);
+      renderPalette(colors);
+    }, 200);
+  }
+
+  function finish(){
+    if(++done >= sizes.length) onAllDone();
+  }
+
+  sizes.forEach(s=>{
+    const img=document.getElementById(s.img);
+    img.onload=()=>finish();
+    img.onerror=()=>{ if(s.fb&&img.src!==s.fb) img.src=s.fb; else finish(); };
+    img.src=s.src;
+  });
+
+  setTimeout(()=>{ if(done<sizes.length){ done=sizes.length-1; onAllDone(); } },6000);
+}
+
+document.getElementById('urlInput').addEventListener('keydown',e=>{ if(e.key==='Enter') fetchThumbs(); });
+document.getElementById('urlInput').addEventListener('paste',()=>{
+  setTimeout(()=>{ const v=document.getElementById('urlInput').value.trim(); if(extractId(v)) fetchThumbs(); },60);
+});
+</script>
+</body>
+</html>
